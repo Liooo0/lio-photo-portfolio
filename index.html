@@ -3,83 +3,139 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lio 摄影作品集 · 松下S5II</title>
-  <meta name="description" content="Lio 刘迪迪的摄影作品集。松下S5II创作者，专注于风景、星轨、日出日落、荷花、鸟类等自然摄影。">
-  <meta property="og:title" content="Lio 摄影作品集">
-  <meta property="og:description" content="光影捕手 · 松下S5II创作者 · 风景摄影师">
-  <meta property="og:image" content="images/best2025-hero.jpg">
-  <meta property="og:type" content="website">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📷</text></svg>">
-  <link rel="stylesheet" href="assets/style.css">
+  <title>Lio · 十三帧</title>
+  <meta name="description" content="Lio 的 3D 走廊摄影展「十三帧」：十三张照片挂在一条不会走尽的暗走廊里，滚动、拖拽或滑动行走。">
+  <meta name="theme-color" content="#0b0a09">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/styles.css">
+  <script type="importmap">
+    { "imports": { "three": "./assets/vendor/three.module.min.js" } }
+  </script>
 </head>
-<body>
+<body class="cursor-hidden">
 
-  <!-- 站点导航（与机位地图页一致） -->
-  <nav class="site-nav" aria-label="站点导航">
-    <a href="index.html" class="site-nav-link active">作品集</a>
-    <a href="map.html" class="site-nav-link">机位地图</a>
-  </nav>
+  <h1 class="visually-hidden">Lio · 十三帧</h1>
 
-  <!-- Hero -->
-  <section class="hero">
-    <div class="hero-content">
-      <div class="kicker"><span class="dot"></span>LIO · 摄影 / 数码 / 星空</div>
-      <h1>Lio 摄影作品集</h1>
-      <p class="hero-subtitle">光影捕手 · 松下S5II</p>
-      <p class="hero-meta">Panasonic S5II &nbsp;·&nbsp; 24–60mm &nbsp;·&nbsp; 深圳</p>
+  <main>
+    <!-- 3D 场景 -->
+    <div id="stage"></div>
+    <div class="vignette"></div>
+    <div class="grain"></div>
+
+    <!-- HUD -->
+    <header class="hud">
+      <div class="hud-brand hud-item">
+        <div class="wordmark" data-hud-brand></div>
+        <div class="sub"><span data-hud-sub></span><br><span data-hud-collection></span></div>
+      </div>
+
+      <div class="hud-room hud-item">
+        <div class="mono-label">当前展厅</div>
+        <div class="roll-line">
+          <span data-hud-room-roll><span class="sep">· </span></span>
+          <span class="slide-mask" data-hud-room-name><span class="slide-name"></span></span>
+        </div>
+      </div>
+
+      <div class="hud-actions hud-item">
+        <button class="hud-text-btn" data-hud-index-btn type="button">索引 (13)</button>
+        <button class="hud-text-btn" data-hud-about-btn type="button">关于</button>
+      </div>
+
+      <div class="hud-now hud-item">
+        <div class="mobile-room" data-hud-mobile-room></div>
+        <div class="count-line"><span class="of" data-hud-count-of> / 13</span></div>
+        <div class="now-title" data-hud-now-title></div>
+        <div class="now-maker" data-hud-now-maker></div>
+      </div>
+
+      <div class="hud-hint hud-item">滚动或拖拽行走 · 点击照片细看</div>
+
+      <div class="hud-progress hud-item">
+        <div class="track"><div class="track-fill"></div></div>
+        <div class="track-nums"></div>
+        <div class="hud-credit">
+          摄影 © Lio · <a href="https://vibefather.ai/t/3d-photo-gallery" target="_blank" rel="noopener noreferrer">模板 VibeFather</a><br>
+          灵感 <a href="https://ohmiler.github.io/opus-5.5/infinite-gallery/" target="_blank" rel="noopener noreferrer">Nocturne</a> (@ohmiler)
+        </div>
+      </div>
+    </header>
+
+    <!-- Index 面板 -->
+    <aside id="index" class="panel" aria-label="索引">
+      <div class="panel-head">
+        <h2>索引</h2>
+        <button class="panel-close" type="button">关闭 ×</button>
+      </div>
+      <div data-index-groups></div>
+    </aside>
+
+    <!-- About 面板 -->
+    <aside id="about" class="panel" aria-label="关于">
+      <div class="panel-head">
+        <h2>关于</h2>
+        <button class="panel-close" type="button">关闭 ×</button>
+      </div>
+      <div data-about-body></div>
+    </aside>
+
+    <!-- 细节视图 -->
+    <section id="detail" role="dialog" aria-modal="true" aria-label="作品细节">
+      <div class="letterbox bar-top"></div>
+      <div class="letterbox bar-bottom"></div>
+      <div class="detail-grad"></div>
+      <div class="detail-col detail-swap" data-detail-col>
+        <div class="detail-kicker" data-detail-kicker></div>
+        <h2 class="detail-title" data-detail-title></h2>
+        <div class="detail-maker" data-detail-maker></div>
+        <p class="detail-cap" data-detail-cap></p>
+        <dl class="detail-dl" data-detail-dl></dl>
+        <button class="pill" data-detail-view type="button"><span class="dot"></span>查看大图</button>
+      </div>
+      <button class="detail-close" data-detail-close type="button">关闭 ×</button>
+      <button class="detail-nav prev" data-detail-prev type="button">← 上一幅</button>
+      <button class="detail-nav next" data-detail-next type="button">下一幅 →</button>
+    </section>
+
+    <!-- 灯箱 -->
+    <div id="lightbox" role="dialog" aria-modal="true" aria-label="全图">
+      <img class="lb-img" src="" alt="">
+      <div class="lb-cap"></div>
+      <button class="lb-close" type="button">关闭 ×</button>
+      <button class="lb-edge prev" type="button" aria-label="上一张">←</button>
+      <button class="lb-edge next" type="button" aria-label="下一张">→</button>
+      <div class="lb-hint">点击缩放</div>
     </div>
-    <div class="scroll-hint">
-      <span>Scroll</span>
-      <div class="scroll-line"></div>
+
+    <!-- 开场加载 -->
+    <div id="loader">
+      <div class="loader-half top">
+        <div class="loader-inner">
+          <div class="loader-brand">Lio</div>
+          <div class="loader-title-line">
+            <div class="loader-title" data-loader-title>十三帧</div>
+          </div>
+          <div class="loader-count" data-loader-count>挂装作品 000 / 013</div>
+          <div class="loader-rule"></div>
+          <div class="loader-fill" data-loader-fill></div>
+          <div class="loader-note">鸟 · 荷 · 花 · 暮色与星空，2023–2025</div>
+          <div class="loader-hint">拖拽、滚动或滑动</div>
+        </div>
+      </div>
+      <div class="loader-half bottom"></div>
     </div>
-  </section>
 
-  <!-- About -->
-  <section class="about">
-    <div class="sec-label">01 / ABOUT</div>
-    <img class="avatar" src="avatar.webp" alt="Lio" onerror="this.src='avatar-opt.jpg'">
-    <h2>刘迪迪 · Lio</h2>
-    <p class="tagline">光影捕手｜松下S5II创作者｜风景摄影师</p>
-    <div class="gear">
-      <span class="gear-tag">Panasonic S5II</span>
-      <span class="gear-tag">Lightroom</span>
-      <span class="gear-tag">Photoshop</span>
+    <!-- 自定义光标 -->
+    <div id="cursor">
+      <div class="cursor-ring"><span class="cursor-label"></span></div>
+      <div class="cursor-dot"></div>
     </div>
-  </section>
 
-  <!-- Filter Bar -->
-  <div class="filter-bar" id="filterBar"></div>
+    <!-- 无 WebGL 兜底目录 -->
+    <section id="fallback" hidden></section>
+  </main>
 
-  <!-- Gallery -->
-  <section class="gallery-section">
-    <div class="sec-label">02 / WORKS</div>
-    <div class="gallery" id="gallery"></div>
-    <div class="load-more-wrap" id="loadMoreWrap">
-      <button class="load-more-btn" id="loadMoreBtn">加载更多</button>
-    </div>
-  </section>
-
-  <!-- Lightbox -->
-  <div class="lightbox" id="lightbox">
-    <button class="lightbox-close" aria-label="关闭">&times;</button>
-    <button class="lightbox-prev" aria-label="上一张">&lsaquo;</button>
-    <button class="lightbox-next" aria-label="下一张">&rsaquo;</button>
-    <img src="" alt="">
-    <div class="lightbox-info" id="lightboxInfo" hidden></div>
-    <span class="lightbox-counter"></span>
-  </div>
-
-  <!-- Back to Top -->
-  <button class="back-to-top" id="backToTop" aria-label="返回顶部">&uarr;</button>
-
-  <!-- Footer -->
-  <footer>
-    <!-- 联系邮箱：用 HTML 实体写，正常显示与点击都不受影响，但不给简单的正则爬虫直接抓到地址 -->
-    <p>联系方式：<a href="mailto:liooo201214&#64;gmail&#46;com" rel="nofollow">liooo201214&#64;gmail&#46;com</a></p>
-    <p>&copy; 2025 Lio 摄影作品集</p>
-  </footer>
-
-  <script src="assets/script.js"></script>
+  <script type="module" src="./js/main.js"></script>
 </body>
 </html>

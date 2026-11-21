@@ -1,13 +1,14 @@
 # lio-photo-portfolio
 
-纯静态摄影作品集：`index.html`（瀑布流画廊）+ `map.html`（机位地图，Leaflet + OpenStreetMap，纯前端无需 key）。
+纯静态摄影作品集：`index.html`（3D 走廊）+ `classic.html`（经典瀑布流）+ `map.html`（机位地图，Leaflet + OpenStreetMap，纯前端无需 key）。
 
 ## 页面
 
-- **作品集** `index.html` — 分类筛选、瀑布流、lightbox（拍摄参数 + 地点）
+- **3D 走廊** `index.html` — WebGL 走廊漫游（three.js 本地 vendored，纯静态零构建），滚动/拖拽/方向键行走，四室 13 张作品；作品数据运行时 `fetch('./gallery.json')`，无 WebGL 时自动退到目录页
+- **经典瀑布流** `classic.html` — 分类筛选、瀑布流、lightbox（拍摄参数 + 地点）
 - **机位地图** `map.html` — 有坐标的照片标注在地图上，点标记看缩略图 + 拍摄信息；无坐标的照片不上地图
 
-两页右上角有胶囊导航互相跳转。
+三页右上角有胶囊导航互相跳转；`index.html` 的 About 面板 More 行也可跳经典画廊与机位地图。资产来源与许可见 `ASSETS.md`。
 
 ## gallery.json 字段
 
@@ -45,7 +46,8 @@ python3 -m http.server 8000
 ## 测试
 
 ```bash
-node tests/dom_smoke_test.js       # 首页 lightbox 渲染冒烟
+node tests/hall_smoke_test.js      # 3D 走廊 DOM 骨架 + 房间映射（4/2/5/2 = 13）冒烟
+node tests/dom_smoke_test.js       # classic.html lightbox 渲染冒烟
 node tests/map_smoke_test.js       # 地图数据解析 / 标记 / 弹窗冒烟
 python3 tests/extract_gps_test.py  # EXIF GPS→geo 链路回归（合成 GPS 图，无需联网）
 ```

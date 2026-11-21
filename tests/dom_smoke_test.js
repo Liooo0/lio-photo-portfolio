@@ -1,4 +1,4 @@
-// 验证脚本：用 DOM 桩在 node 里真实执行 assets/script.js，
+// 验证脚本：用 DOM 桩在 node 里真实执行 assets/script.js（classic.html 经典画廊页脚本），
 // 模拟加载 gallery.json → 点开 lightbox → 检查拍摄信息区渲染。
 'use strict';
 const fs = require('fs');
