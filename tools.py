@@ -20,8 +20,11 @@ from pathlib import Path
 from collections import defaultdict
 from PIL import Image
 
-LRCAT = os.path.expanduser("~/Pictures/Lightroom/Lightroom Catalog.lrcat")
-NAS = "/path/to/photos"
+LRCAT = os.path.expanduser(
+    os.environ.get("LIGHTROOM_CATALOG", "~/Pictures/Lightroom/Lightroom Catalog.lrcat")
+)
+NAS = os.path.expanduser(os.environ.get("PHOTO_NAS_ROOT", "~/Pictures/Photos"))
+NAS_LEGACY = os.environ.get("PHOTO_NAS_LEGACY_ROOT", "").rstrip("/")
 ROOT = Path(__file__).parent
 OPT_DIR = ROOT / "optimized"
 SIZES = {"thumb": (400, 75), "display": (1200, 82), "full": (2560, 85)}
@@ -103,11 +106,8 @@ def find_event_dir(path_from_root, root_path):
     root = (root_path or "").rstrip("/")
     folder = path_from_root or ""
 
-    # Remap old mount points to current NAS
-    REMAPS = [
-        ("/path/to/photos", "/path/to/photos"),
-        ("/path/to/photos", "/path/to/photos"),
-    ]
+    # Optional remap from a legacy mount point to current PHOTO_NAS_ROOT
+    REMAPS = [(NAS_LEGACY, NAS.rstrip("/"))] if NAS_LEGACY else []
 
     # Build path from folder structure
     parts = []
@@ -125,10 +125,9 @@ def find_event_dir(path_from_root, root_path):
             break
     if not rel_root:
         # Try to extract meaningful part from root
-        for prefix in ["/path/to/photos/", "/path/to/nas/"]:
-            if found_root.startswith(prefix):
-                rel_root = found_root[len(prefix):]
-                break
+        nas_prefix = NAS.rstrip("/") + "/"
+        if found_root.startswith(nas_prefix):
+            rel_root = found_root[len(nas_prefix):]
 
     if rel_root and rel_root != ".":
         parts.append(rel_root)
@@ -241,7 +240,7 @@ def cmd_scan():
 # ========== DEPLOY (黄标 → 自动上线) ==========
 def cmd_deploy(go=False):
     if not os.path.exists(NAS):
-        print("❌ NAS 未挂载: /path/to/nas")
+        print(f"❌ 照片库目录不存在: {NAS}（可通过环境变量 PHOTO_NAS_ROOT 指定）")
         return
 
     print("🔍 读取 LR 黄色色标...")
